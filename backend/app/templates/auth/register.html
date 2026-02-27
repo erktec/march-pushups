@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Register - March Pushups{% endblock %}
+
+{% block header %}
+<header id="header" class="header-effect-shrink" data-plugin-options="{'stickyEnabled': false, 'stickyEnableOnBoxed': false, 'stickyEnableOnMobile': false}">
+    <div class="header-body border-top-0 box-shadow-none">
+        <div class="header-container header-container-md container">
+            <div class="header-row">
+                <div class="header-column">
+                    <div class="header-row">
+                        <div class="header-logo">
+                            <a href="/register">
+                                <img alt="March Pushups" width="180" height="86" src="/static/porto/img/logo.png">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+{% endblock %}
+
+{% block breadcrumbs %}
+{% endblock %}
+
+{% block content %}
+<section class="section border-0 m-0 login-page-backdrop" style="min-height: calc(100vh - 200px); display: flex; align-items: center;">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="featured-box featured-box-secundary default" style="box-shadow: 0 8px 32px rgba(0,0,0,0.2); border-radius: 8px; overflow: hidden; background: #fff;">
+                    <div class="box-content" style="padding: 2.5rem;">
+                        <!-- Header -->
+                        <div class="text-center mb-4">
+                            <h2 class="font-weight-bold text-5 mb-2" style="color: #2c3e50;">Join the Challenge</h2>
+                            <p class="text-color-grey text-3 mb-0">Create your account</p>
+                        </div>
+                        
+                        <!-- Registration Form -->
+                        <form action="" id="registerForm" method="post" onsubmit="handleRegister(event); return false;" class="needs-validation">
+                            <div class="form-group mb-3">
+                                <label class="form-label text-color-dark text-3 mb-2" style="font-weight: 600;">Username</label>
+                                <input type="text" id="username" name="username" value="" class="form-control form-control-lg text-4" required minlength="3" style="border-radius: 4px; border: 1px solid rgba(0,0,0,0.15);">
+                                <small class="form-text text-muted">At least 3 characters</small>
+                            </div>
+                            
+                            <div class="form-group mb-4">
+                                <label class="form-label text-color-dark text-3 mb-2" style="font-weight: 600;">Password</label>
+                                <input type="password" id="password" name="password" value="" class="form-control form-control-lg text-4" required minlength="6" style="border-radius: 4px; border: 1px solid rgba(0,0,0,0.15);">
+                                <small class="form-text text-muted">At least 6 characters</small>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <div id="errorMessage" class="alert alert-danger" style="display: none; border-radius: 4px;"></div>
+                                <div id="successMessage" class="alert alert-success" style="display: none; border-radius: 4px;"></div>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <button type="submit" class="btn btn-primary btn-modern w-100 text-uppercase rounded-0 font-weight-bold text-3 py-3" data-loading-text="Loading..." style="border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">Register</button>
+                            </div>
+                        </form>
+                        
+                        <!-- Footer Note -->
+                        <div class="text-center mt-4 pt-3" style="border-top: 1px solid rgba(0,0,0,0.08);">
+                            <p class="text-2 mb-0" style="color: #6c757d;">
+                                Already have an account? <a href="/login" class="text-color-primary" style="font-weight: 600; text-decoration: none;">Login here</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function handleRegister(event) {
+        event.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const errorDiv = document.getElementById('errorMessage');
+        const successDiv = document.getElementById('successMessage');
+        errorDiv.style.display = 'none';
+        successDiv.style.display = 'none';
+        
+        try {
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, password })
+            });
+            
+            if (response.ok) {
+                successDiv.textContent = 'Account created! Redirecting to login...';
+                successDiv.style.display = 'block';
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1500);
+            } else {
+                const error = await response.json();
+                errorDiv.textContent = error.detail || 'Registration failed';
+                errorDiv.style.display = 'block';
+            }
+        } catch (error) {
+            errorDiv.textContent = 'Network error. Please try again.';
+            errorDiv.style.display = 'block';
+        }
+    }
+</script>
+{% endblock %}

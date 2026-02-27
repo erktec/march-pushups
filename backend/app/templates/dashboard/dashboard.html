@@ -1,0 +1,648 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - March Pushups{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<section class="section section-primary border-0 m-0">
+    <div class="container py-5">
+        <div class="row text-center">
+            <div class="col">
+                <h1 class="font-weight-bold text-8 mb-2 appear-animation" data-appear-animation="fadeInUpShorter">
+                    March Pushups Challenge
+                </h1>
+                <p class="lead text-4 mb-0 appear-animation" data-appear-animation="fadeInUpShorter" data-appear-animation-delay="300">
+                    Welcome back, <span id="welcomeUsername">User</span>!
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dashboard Content -->
+<section class="section bg-color-grey border-0 m-0">
+    <div class="container py-5">
+        <div id="dashboardContent">
+            <div class="row">
+                <div class="col text-center py-5">
+                    <i class="fas fa-spinner fa-spin fa-3x text-color-primary mb-3"></i>
+                    <p class="text-4">Loading dashboard...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    let currentUser = null;
+    let dashboardStats = null;
+    let userEntries = [];
+    let editingEntryId = null; // Track which entry is being edited
+    let progressChart = null; // Track chart instance
+    // Removed showAllEntries - now always show only 5 most recent entries
+
+    async function loadDashboard() {
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            window.location.href = '/login';
+            return;
+        }
+        
+        try {
+            // Get current user info
+            const userResponse = await fetch('/api/auth/me', {
+                headers: getAuthHeaders()
+            });
+            if (userResponse.ok) {
+                currentUser = await userResponse.json();
+                const welcomeUsername = document.getElementById('welcomeUsername');
+                if (welcomeUsername) {
+                    welcomeUsername.textContent = currentUser.username;
+                }
+            }
+            
+            // Get dashboard stats
+            const statsResponse = await fetch('/api/dashboard/stats', {
+                headers: getAuthHeaders()
+            });
+            if (statsResponse.ok) {
+                dashboardStats = await statsResponse.json();
+            }
+            
+            // Get user's entries (all entries, not just March)
+            const entriesResponse = await fetch('/api/pushups/', {
+                headers: getAuthHeaders()
+            });
+            if (entriesResponse.ok) {
+                userEntries = await entriesResponse.json();
+                console.log('Loaded user entries:', userEntries);
+            } else {
+                console.error('Failed to load user entries:', entriesResponse.status);
+            }
+            
+            console.log('Dashboard stats:', dashboardStats);
+            console.log('User entries count:', userEntries.length);
+            
+            displayDashboard();
+        } catch (error) {
+            console.error('Error loading dashboard:', error);
+            document.getElementById('dashboardContent').innerHTML = '<p class="error">Failed to load dashboard</p>';
+        }
+    }
+    
+    function displayDashboard() {
+        const container = document.getElementById('dashboardContent');
+        
+        if (!container) {
+            console.error('Dashboard container not found!');
+            return;
+        }
+        
+        // Calculate user's stats (from all entries, not just March)
+        const userTotal = userEntries.reduce((sum, entry) => sum + entry.count, 0);
+        const userDaysActive = new Set(userEntries.map(e => e.entry_date)).size;
+        const userAvg = userDaysActive > 0 ? (userTotal / userDaysActive).toFixed(1) : 0;
+        
+        console.log('Displaying dashboard - User Total:', userTotal, 'Days Active:', userDaysActive);
+        
+        const html = `
+            <!-- Statistics Section -->
+            <div class="row counters counters-sm py-3 py-md-4 mb-3 mb-md-5">
+                <div class="col-sm-6 col-lg-3 mb-3 mb-md-4 mb-lg-0">
+                    <div class="counter">
+                        <i class="icons icon-users text-color-primary"></i>
+                        <strong class="text-color-dark font-weight-extra-bold text-6" data-to="${dashboardStats.total_users || 0}">0</strong>
+                        <label class="text-4 mt-1">Total Participants</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3 mb-3 mb-md-4 mb-lg-0">
+                    <div class="counter">
+                        <i class="icons icon-graph text-color-primary"></i>
+                        <strong class="text-color-dark font-weight-extra-bold text-6" data-to="${dashboardStats.total_pushups || 0}">0</strong>
+                        <label class="text-4 mt-1">Total Pushups</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3 mb-3 mb-md-4 mb-lg-0">
+                    <div class="counter">
+                        <i class="icons icon-badge text-color-primary"></i>
+                        <strong class="text-color-dark font-weight-extra-bold text-6" data-to="${userTotal}">0</strong>
+                        <label class="text-4 mt-1">Your Total</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3 mb-3 mb-md-4 mb-lg-0">
+                    <div class="counter">
+                        <i class="icons icon-calendar text-color-primary"></i>
+                        <strong class="text-color-dark font-weight-extra-bold text-6" data-to="${userDaysActive}">0</strong>
+                        <label class="text-4 mt-1">Days Active</label>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="solid my-2 my-md-5 d-none d-md-block">
+            
+            <!-- Enter Pushups Section -->
+            <div class="row mb-3 mb-md-5 dashboard-containers-row">
+                <div class="col-12 col-lg-6 mb-3 mb-lg-0">
+                    <div class="featured-box featured-box-secundary default dashboard-container">
+                        <div class="box-content">
+                            <h2 class="font-weight-normal text-5 mb-4">Enter <strong class="font-weight-extra-bold">Pushups</strong></h2>
+                            <form id="pushupForm" onsubmit="handlePushupSubmit(event); return false;">
+                                <input type="hidden" id="editingEntryId" value="">
+                                <div class="form-group">
+                                    <label for="entryDate" class="form-label">Date</label>
+                                    <input type="date" id="entryDate" class="form-control" required max="${new Date().toISOString().split('T')[0]}">
+                                    <small id="dateWarning" class="form-text text-warning" style="display: none;"></small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pushupCount" class="form-label">Number of Pushups</label>
+                                    <input type="number" id="pushupCount" class="form-control" min="0" required>
+                                </div>
+                                <div id="pushupError" class="alert alert-danger" style="display: none;"></div>
+                                <div id="pushupSuccess" class="alert alert-success" style="display: none;"></div>
+                                <button type="submit" id="submitBtn" class="btn btn-primary btn-modern">Submit</button>
+                                <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-modern" style="display: none; margin-left: 10px;" onclick="cancelEdit()">Cancel</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Your Recent Entries -->
+                <div class="col-12 col-lg-6">
+                    <div class="featured-box featured-box-secundary default dashboard-container">
+                        <div class="box-content">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="font-weight-normal text-5 mb-0">Your <strong class="font-weight-extra-bold">Entries</strong></h2>
+                                ${userEntries.length > 5 ? '<a href="/management" class="btn btn-sm btn-secondary">Manage All Entries</a>' : ''}
+                            </div>
+                            <div id="userEntriesList" style="max-height: 250px; overflow-y: auto; padding-top: 0;">
+                                ${displayUserEntries()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="solid my-3 my-md-5">
+            
+            <!-- Leaderboard Section -->
+            <div class="row mb-5">
+                <div class="col">
+                    <div class="featured-box featured-box-secundary default">
+                        <div class="box-content">
+                            <h2 class="font-weight-normal text-5 mb-4">Leaderboard</h2>
+                            <div class="table-responsive">
+                                <table id="leaderboardTable" class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Username</th>
+                                            <th>Total Pushups</th>
+                                            <th>Days Active</th>
+                                            <th>Avg/Day</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${displayLeaderboard()}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chart Section -->
+            <div class="row">
+                <div class="col">
+                    <div class="featured-box featured-box-secundary default">
+                        <div class="box-content">
+                            <h2 class="font-weight-normal text-5 mb-4">Your <strong class="font-weight-extra-bold">Progress</strong></h2>
+                            <div style="position: relative; height: 300px; width: 100%; padding: 0;">
+                                <canvas id="progressChart" style="width: 100% !important; height: 100% !important;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML = html;
+        
+        // Initialize counters animation after DOM is ready
+        setTimeout(() => {
+            // Force counter values to update immediately (don't wait for animation)
+            const counterElements = container.querySelectorAll('.counter strong[data-to]');
+            counterElements.forEach(el => {
+                const targetValue = el.getAttribute('data-to');
+                el.textContent = targetValue;
+            });
+            
+            // Then run animation if available
+            if (typeof counters !== 'undefined') {
+                counters();
+            } else if (window.Porto && window.Porto.init && window.Porto.init.counters) {
+                window.Porto.init.counters();
+            }
+        }, 50);
+        
+        // Initialize chart after DOM is fully ready
+        setTimeout(() => {
+            initializeChart();
+        }, 200);
+        
+        // Set default date to today and reset form state
+        const dateInput = document.getElementById('entryDate');
+        if (dateInput && !editingEntryId) {
+            dateInput.valueAsDate = new Date();
+        }
+        
+        // Reset editing state when dashboard loads fresh
+        editingEntryId = null;
+        const editingInput = document.getElementById('editingEntryId');
+        if (editingInput) editingInput.value = '';
+        const cancelBtn = document.getElementById('cancelEditBtn');
+        if (cancelBtn) cancelBtn.style.display = 'none';
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) submitBtn.textContent = 'Submit';
+        
+    }
+    
+    function displayLeaderboard() {
+        if (!dashboardStats || !dashboardStats.leaderboard) {
+            return '<tr><td colspan="5" class="text-center">No data available</td></tr>';
+        }
+        
+        return dashboardStats.leaderboard.map((user, index) => {
+            const isCurrentUser = currentUser && user.user_id === currentUser.id;
+            const rowClass = isCurrentUser ? 'table-info' : '';
+            return `
+                <tr class="${rowClass}">
+                    <td><strong>#${index + 1}</strong></td>
+                    <td>${user.username}${isCurrentUser ? ' <small>(You)</small>' : ''}</td>
+                    <td><strong>${user.total_pushups}</strong></td>
+                    <td>${user.days_active}</td>
+                    <td>${user.average_per_day}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+    
+    function displayUserEntries() {
+        if (userEntries.length === 0) {
+            return '<p class="text-muted">No entries yet. Start tracking your pushups!</p>';
+        }
+        
+        // Sort by date descending
+        const sorted = [...userEntries].sort((a, b) => new Date(b.entry_date) - new Date(a.entry_date));
+        
+        // Show only the 5 most recent entries
+        const entriesToShow = sorted.slice(0, 5);
+        const hasMore = sorted.length > 5;
+        
+        let html = entriesToShow.map((entry, index) => {
+            // Parse date string (YYYY-MM-DD) directly to avoid timezone issues
+            const [year, month, day] = entry.entry_date.split('-');
+            const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+            const formattedDate = date.toLocaleDateString();
+            // Only add border-bottom if not the last entry
+            const borderClass = index < entriesToShow.length - 1 ? 'border-bottom' : '';
+            return `
+                <div class="d-flex justify-content-between align-items-center mb-1 pb-1 ${borderClass}">
+                    <div>
+                        <strong>${formattedDate}</strong>
+                        <span class="text-muted ms-2">${entry.count} pushups</span>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-primary" onclick="editEntry(${entry.id}, '${entry.entry_date}', ${entry.count})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEntry(${entry.id})">Delete</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        // Add entry count info if there are more entries
+        if (sorted.length > 0 && hasMore) {
+            html += `<div class="text-center mt-2 pt-2 text-muted small">
+                Showing ${entriesToShow.length} of ${sorted.length} entries
+            </div>`;
+        }
+        
+        return html;
+    }
+    
+    // Removed toggleEntriesView() - entries are now managed on the management page
+    
+    function initializeChart() {
+        const ctx = document.getElementById('progressChart');
+        if (!ctx) {
+            console.error('Chart canvas element not found!');
+            return;
+        }
+        
+        // Destroy existing chart if it exists
+        if (progressChart) {
+            progressChart.destroy();
+            progressChart = null;
+        }
+        
+        // Check if Chart.js is loaded
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js is not loaded!');
+            return;
+        }
+        
+        // Sort entries by date
+        const sorted = [...userEntries].sort((a, b) => new Date(a.entry_date) - new Date(b.entry_date));
+        
+        if (sorted.length === 0) {
+            console.log('No entries to display in chart');
+            // Show a message instead of empty chart
+            const chartContainer = ctx.parentElement;
+            if (chartContainer) {
+                const existingMsg = chartContainer.querySelector('.no-chart-data');
+                if (!existingMsg) {
+                    const msg = document.createElement('p');
+                    msg.className = 'no-chart-data text-muted text-center';
+                    msg.textContent = 'No data to display. Add some pushup entries to see your progress!';
+                    chartContainer.appendChild(msg);
+                }
+            }
+            return;
+        }
+        
+        // Remove any "no data" message
+        const chartContainer = ctx.parentElement;
+        if (chartContainer) {
+            const noDataMsg = chartContainer.querySelector('.no-chart-data');
+            if (noDataMsg) {
+                noDataMsg.remove();
+            }
+        }
+        
+        const labels = sorted.map(e => {
+            // Parse date string (YYYY-MM-DD) directly to avoid timezone issues
+            const [year, month, day] = e.entry_date.split('-');
+            const d = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        });
+        const data = sorted.map(e => e.count);
+        
+        console.log('Initializing chart with', sorted.length, 'entries');
+        console.log('Labels:', labels);
+        console.log('Data:', data);
+        
+        try {
+            progressChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pushups',
+                        data: data,
+                        borderColor: '#0088cc',
+                        backgroundColor: 'rgba(0, 136, 204, 0.1)',
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    layout: {
+                        padding: {
+                            left: 0,
+                            right: 0,
+                            top: 0,
+                            bottom: 0
+                        }
+                    }
+                }
+            });
+            console.log('Chart initialized successfully');
+        } catch (error) {
+            console.error('Error initializing chart:', error);
+        }
+    }
+    
+    
+    async function handlePushupSubmit(event) {
+        event.preventDefault();
+        const date = document.getElementById('entryDate').value;
+        const count = parseInt(document.getElementById('pushupCount').value);
+        const errorDiv = document.getElementById('pushupError');
+        const successDiv = document.getElementById('pushupSuccess');
+        const submitBtn = document.getElementById('submitBtn');
+        const editingId = editingEntryId || document.getElementById('editingEntryId')?.value;
+        
+        errorDiv.style.display = 'none';
+        successDiv.style.display = 'none';
+        
+        // Check if entry exists for this date (and we're not editing that same entry)
+        const existingEntry = userEntries.find(e => e.entry_date === date && e.id !== editingId);
+        if (existingEntry && !editingId) {
+            const dateWarning = document.getElementById('dateWarning');
+            if (dateWarning) {
+                dateWarning.textContent = `You already have an entry for this date (${existingEntry.count} pushups). Click "Edit" on that entry to update it, or change the date.`;
+                dateWarning.style.display = 'block';
+            }
+            errorDiv.textContent = `You already have an entry for ${date} (${existingEntry.count} pushups). Please edit that entry instead or choose a different date.`;
+            errorDiv.style.display = 'block';
+            return;
+        }
+        
+        // Clear warning if validation passes
+        const dateWarning = document.getElementById('dateWarning');
+        if (dateWarning) {
+            dateWarning.style.display = 'none';
+        }
+        
+        // Disable submit button during request
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving...';
+        }
+        
+        try {
+            let response;
+            if (editingId) {
+                // Update existing entry
+                response = await fetch(`/api/pushups/${editingId}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ count })
+                });
+            } else {
+                // This should not happen due to validation above, but double-check
+                const existingEntryCheck = userEntries.find(e => e.entry_date === date);
+                if (existingEntryCheck) {
+                    // Update existing entry for this date
+                    response = await fetch(`/api/pushups/${existingEntryCheck.id}`, {
+                        method: 'PUT',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({ count })
+                    });
+                } else {
+                    // Create new entry
+                    response = await fetch('/api/pushups/', {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({ entry_date: date, count })
+                    });
+                }
+            }
+            
+            if (response.ok) {
+                successDiv.textContent = editingId ? 'Entry updated!' : 'Entry added!';
+                successDiv.style.display = 'block';
+                
+                // Reset form and clear editing state
+                document.getElementById('pushupForm').reset();
+                document.getElementById('entryDate').valueAsDate = new Date();
+                editingEntryId = null;
+                if (document.getElementById('editingEntryId')) {
+                    document.getElementById('editingEntryId').value = '';
+                }
+                const cancelBtn = document.getElementById('cancelEditBtn');
+                if (cancelBtn) cancelBtn.style.display = 'none';
+                
+                // Clear cached data to force fresh fetch
+                dashboardStats = null;
+                userEntries = [];
+                
+                // Reload dashboard immediately to show updated data
+                await loadDashboard();
+                
+                // Hide success message after a moment
+                setTimeout(() => {
+                    if (successDiv) successDiv.style.display = 'none';
+                }, 3000);
+            } else {
+                const error = await response.json();
+                errorDiv.textContent = error.detail || 'Failed to save entry';
+                errorDiv.style.display = 'block';
+            }
+        } catch (error) {
+            console.error('Error saving entry:', error);
+            errorDiv.textContent = 'Network error. Please try again.';
+            errorDiv.style.display = 'block';
+        } finally {
+            // Re-enable submit button
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit';
+            }
+        }
+    }
+    
+    async function editEntry(entryId, date, count) {
+        editingEntryId = entryId;
+        document.getElementById('entryDate').value = date;
+        document.getElementById('pushupCount').value = count;
+        if (document.getElementById('editingEntryId')) {
+            document.getElementById('editingEntryId').value = entryId;
+        }
+        const cancelBtn = document.getElementById('cancelEditBtn');
+        if (cancelBtn) cancelBtn.style.display = 'inline-block';
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            submitBtn.textContent = 'Update';
+            submitBtn.disabled = false;
+        }
+        
+        // Clear any error/success messages and warnings
+        const errorDiv = document.getElementById('pushupError');
+        const successDiv = document.getElementById('pushupSuccess');
+        const dateWarning = document.getElementById('dateWarning');
+        if (errorDiv) errorDiv.style.display = 'none';
+        if (successDiv) successDiv.style.display = 'none';
+        if (dateWarning) dateWarning.style.display = 'none';
+        
+        // Scroll to form
+        document.getElementById('entryDate').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    
+    function cancelEdit() {
+        editingEntryId = null;
+        if (document.getElementById('editingEntryId')) {
+            document.getElementById('editingEntryId').value = '';
+        }
+        document.getElementById('pushupForm').reset();
+        document.getElementById('entryDate').valueAsDate = new Date();
+        const cancelBtn = document.getElementById('cancelEditBtn');
+        if (cancelBtn) cancelBtn.style.display = 'none';
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            submitBtn.textContent = 'Submit';
+            submitBtn.disabled = false;
+        }
+        
+        // Clear messages and warnings
+        const errorDiv = document.getElementById('pushupError');
+        const successDiv = document.getElementById('pushupSuccess');
+        const dateWarning = document.getElementById('dateWarning');
+        if (errorDiv) errorDiv.style.display = 'none';
+        if (successDiv) successDiv.style.display = 'none';
+        if (dateWarning) dateWarning.style.display = 'none';
+    }
+    
+    async function deleteEntry(entryId) {
+        if (!confirm('Are you sure you want to delete this entry?')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/pushups/${entryId}`, {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            });
+            
+            if (response.ok) {
+                // Clear cached data to force fresh fetch
+                dashboardStats = null;
+                userEntries = [];
+                await loadDashboard();
+            } else {
+                alert('Failed to delete entry');
+            }
+        } catch (error) {
+            alert('Network error');
+        }
+    }
+    
+    // Load dashboard on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadDashboard();
+        
+        // Check if we should edit an entry (from management page)
+        const editData = sessionStorage.getItem('editEntry');
+        if (editData) {
+            try {
+                const editInfo = JSON.parse(editData);
+                setTimeout(() => {
+                    editEntry(editInfo.id, editInfo.date, editInfo.count);
+                }, 500);
+                sessionStorage.removeItem('editEntry');
+            } catch (e) {
+                console.error('Error parsing edit entry data:', e);
+            }
+        }
+    });
+</script>
+{% endblock %}

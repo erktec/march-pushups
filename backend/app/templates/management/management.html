@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+
+{% block title %}Management - March Pushups{% endblock %}
+
+{% block content %}
+<section class="section border-0 m-0">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col">
+                <h1 class="font-weight-bold text-6 mb-4">Entry Management</h1>
+                <p class="lead text-4 mb-5">Manage your pushup entries and account settings.</p>
+            </div>
+        </div>
+        
+        <!-- Entries Table Card -->
+        <div class="row mb-5">
+            <div class="col">
+                <div class="featured-box featured-box-secundary default">
+                    <div class="box-content">
+                        <h2 class="font-weight-normal text-5 mb-4">Manage <strong class="font-weight-extra-bold">Entries</strong></h2>
+                        <div id="entriesTableContent">
+                            <div class="text-center py-5">
+                                <i class="fas fa-spinner fa-spin fa-2x text-color-primary mb-3"></i>
+                                <p>Loading entries...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reset Entries Card -->
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <div class="featured-box featured-box-secundary default">
+                    <div class="box-content">
+                        <h2 class="font-weight-normal text-5 mb-4">Reset <strong class="font-weight-extra-bold">All Entries</strong></h2>
+                        <p class="text-4 mb-4">This will permanently delete all of your pushup entries. This action cannot be undone.</p>
+                        
+                        <div id="resetError" class="alert alert-danger" style="display: none;"></div>
+                        <div id="resetSuccess" class="alert alert-success" style="display: none;"></div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="confirmReset" class="me-2">
+                                I understand this will delete all my entries permanently
+                            </label>
+                        </div>
+                        
+                        <button type="button" id="resetBtn" class="btn btn-danger btn-modern" onclick="resetAllEntries()" disabled>
+                            <i class="fas fa-trash me-2"></i>Reset All Entries
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Edit Entry Modal -->
+<div class="modal fade" id="editEntryModal" tabindex="-1" aria-labelledby="editEntryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editEntryModalLabel">Edit Entry</h5>
+                <button type="button" class="close" onclick="closeEditModal()" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editEntryForm">
+                    <input type="hidden" id="editEntryId" value="">
+                    <div class="form-group mb-3">
+                        <label for="editEntryDate" class="form-label">Date</label>
+                        <input type="date" id="editEntryDate" class="form-control" required max="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="editEntryCount" class="form-label">Number of Pushups</label>
+                        <input type="number" id="editEntryCount" class="form-control" min="0" required>
+                    </div>
+                    <div id="editEntryError" class="alert alert-danger" style="display: none;"></div>
+                    <div id="editEntrySuccess" class="alert alert-success" style="display: none;"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveEditEntry()">Update Entry</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentPage = 1;
+    let entriesPerPage = 10;
+    let totalEntries = 0;
+    let allEntries = [];
+    
+    async function loadEntries(page = 1) {
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            window.location.href = '/login';
+            return;
+        }
+        
+        currentPage = page;
+        
+        try {
+            const response = await fetch(`/api/management/entries?page=${page}&per_page=${entriesPerPage}`, {
+                headers: getAuthHeaders()
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                allEntries = data.entries || [];
+                totalEntries = data.pagination?.total || 0;
+                displayEntriesTable(allEntries, data.pagination);
+            } else {
+                document.getElementById('entriesTableContent').innerHTML = '<p class="text-danger">Failed to load entries</p>';
+            }
+        } catch (error) {
+            console.error('Error loading entries:', error);
+            document.getElementById('entriesTableContent').innerHTML = '<p class="text-danger">Error loading entries</p>';
+        }
+    }
+    
+    function displayEntriesTable(entries, pagination) {
+        const container = document.getElementById('entriesTableContent');
+        
+        if (entries.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center py-4">No entries found.</p>';
+            return;
+        }
+        
+        // Ensure we have at least 1 page even if no entries (for pagination display)
+        const totalPages = Math.max(1, pagination?.total_pages || Math.ceil(totalEntries / entriesPerPage));
+        
+        const html = `
+            <div class="table-responsive">
+                <table id="entriesTable" class="table table-striped table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Pushups</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${entries.map(entry => {
+                            // Parse date string (YYYY-MM-DD) directly to avoid timezone issues
+                            const [year, month, day] = entry.entry_date.split('-');
+                            const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                            const formattedDate = date.toLocaleDateString();
+                            return `
+                                <tr>
+                                    <td>${formattedDate}</td>
+                                    <td><strong>${entry.count}</strong></td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <button class="btn btn-sm btn-primary" onclick="editEntryFromTable(${entry.id}, '${entry.entry_date}', ${entry.count})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteEntryFromTable(${entry.id})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination - Always show but disable when only one page -->
+            <nav aria-label="Entries pagination">
+                <ul class="pagination justify-content-center mt-4">
+                    <li class="page-item ${currentPage === 1 || totalPages <= 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="${totalPages > 1 && currentPage > 1 ? `loadEntries(${currentPage - 1}); return false;` : 'return false;'}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    ${totalPages > 1 ? generatePaginationLinks(totalPages, currentPage) : `<li class="page-item active"><span class="page-link">1</span></li>`}
+                    <li class="page-item ${currentPage === totalPages || totalPages <= 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="${totalPages > 1 && currentPage < totalPages ? `loadEntries(${currentPage + 1}); return false;` : 'return false;'}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="text-center text-muted small mt-2">
+                Showing ${((currentPage - 1) * entriesPerPage) + 1} to ${Math.min(currentPage * entriesPerPage, totalEntries)} of ${totalEntries} entries
+            </div>
+        `;
+        
+        container.innerHTML = html;
+    }
+    
+    function generatePaginationLinks(totalPages, currentPage) {
+        if (totalPages <= 7) {
+            // Show all pages if 7 or fewer
+            return Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => `
+                <li class="page-item ${pageNum === currentPage ? 'active' : ''}">
+                    <a class="page-link" href="#" onclick="${totalPages > 1 ? `loadEntries(${pageNum}); return false;` : 'return false;'}">${pageNum}</a>
+                </li>
+            `).join('');
+        } else {
+            // Show first, last, current, and neighbors
+            let links = [];
+            
+            // Always show first page
+            links.push(`<li class="page-item ${1 === currentPage ? 'active' : ''}">
+                <a class="page-link" href="#" onclick="${totalPages > 1 ? `loadEntries(1); return false;` : 'return false;'}">1</a>
+            </li>`);
+            
+            if (currentPage > 3) {
+                links.push('<li class="page-item disabled"><span class="page-link">...</span></li>');
+            }
+            
+            // Show pages around current
+            const start = Math.max(2, currentPage - 1);
+            const end = Math.min(totalPages - 1, currentPage + 1);
+            
+            for (let i = start; i <= end; i++) {
+                links.push(`<li class="page-item ${i === currentPage ? 'active' : ''}">
+                    <a class="page-link" href="#" onclick="${totalPages > 1 ? `loadEntries(${i}); return false;` : 'return false;'}">${i}</a>
+                </li>`);
+            }
+            
+            if (currentPage < totalPages - 2) {
+                links.push('<li class="page-item disabled"><span class="page-link">...</span></li>');
+            }
+            
+            // Always show last page
+            links.push(`<li class="page-item ${totalPages === currentPage ? 'active' : ''}">
+                <a class="page-link" href="#" onclick="${totalPages > 1 ? `loadEntries(${totalPages}); return false;` : 'return false;'}">${totalPages}</a>
+            </li>`);
+            
+            return links.join('');
+        }
+    }
+    
+    function editEntryFromTable(entryId, date, count) {
+        // Populate modal with entry data
+        document.getElementById('editEntryId').value = entryId;
+        document.getElementById('editEntryDate').value = date;
+        document.getElementById('editEntryCount').value = count;
+        
+        // Clear any previous error/success messages
+        document.getElementById('editEntryError').style.display = 'none';
+        document.getElementById('editEntrySuccess').style.display = 'none';
+        
+        // Show modal - check for jQuery first, then try vanilla JS
+        if (typeof $ !== 'undefined') {
+            $('#editEntryModal').modal('show');
+        } else {
+            // Fallback: show modal using vanilla JS
+            const modal = document.getElementById('editEntryModal');
+            modal.style.display = 'block';
+            modal.classList.add('show');
+            document.body.classList.add('modal-open');
+            const backdrop = document.createElement('div');
+            backdrop.className = 'modal-backdrop fade show';
+            backdrop.id = 'modalBackdrop';
+            document.body.appendChild(backdrop);
+        }
+    }
+    
+    function closeEditModal() {
+        if (typeof $ !== 'undefined') {
+            $('#editEntryModal').modal('hide');
+        } else {
+            const modal = document.getElementById('editEntryModal');
+            modal.style.display = 'none';
+            modal.classList.remove('show');
+            document.body.classList.remove('modal-open');
+            const backdrop = document.getElementById('modalBackdrop');
+            if (backdrop) backdrop.remove();
+        }
+    }
+    
+    async function saveEditEntry() {
+        const entryId = document.getElementById('editEntryId').value;
+        const date = document.getElementById('editEntryDate').value;
+        const count = parseInt(document.getElementById('editEntryCount').value);
+        const errorDiv = document.getElementById('editEntryError');
+        const successDiv = document.getElementById('editEntrySuccess');
+        const saveBtn = document.querySelector('#editEntryModal .btn-primary');
+        
+        errorDiv.style.display = 'none';
+        successDiv.style.display = 'none';
+        
+        // Validate
+        if (!date || count < 0) {
+            errorDiv.textContent = 'Please enter a valid date and count.';
+            errorDiv.style.display = 'block';
+            return;
+        }
+        
+        // Disable button during request
+        const originalText = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Updating...';
+        
+        try {
+            const response = await fetch(`/api/pushups/${entryId}`, {
+                method: 'PUT',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ count })
+            });
+            
+            if (response.ok) {
+                successDiv.textContent = 'Entry updated successfully!';
+                successDiv.style.display = 'block';
+                
+                // Reload entries after a brief delay
+                setTimeout(async () => {
+                    await loadEntries(currentPage);
+                    // Hide modal
+                    if (typeof $ !== 'undefined') {
+                        $('#editEntryModal').modal('hide');
+                    } else {
+                        const modal = document.getElementById('editEntryModal');
+                        modal.style.display = 'none';
+                        modal.classList.remove('show');
+                        document.body.classList.remove('modal-open');
+                        const backdrop = document.getElementById('modalBackdrop');
+                        if (backdrop) backdrop.remove();
+                    }
+                }, 1000);
+            } else {
+                const error = await response.json();
+                errorDiv.textContent = error.detail || 'Failed to update entry';
+                errorDiv.style.display = 'block';
+                saveBtn.disabled = false;
+                saveBtn.textContent = originalText;
+            }
+        } catch (error) {
+            console.error('Error updating entry:', error);
+            errorDiv.textContent = 'Network error. Please try again.';
+            errorDiv.style.display = 'block';
+            saveBtn.disabled = false;
+            saveBtn.textContent = originalText;
+        }
+    }
+    
+    async function deleteEntryFromTable(entryId) {
+        if (!confirm('Are you sure you want to delete this entry?')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/pushups/${entryId}`, {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            });
+            
+            if (response.ok) {
+                // Reload entries
+                // If we deleted the last item on the page, go to previous page
+                if (allEntries.length === 1 && currentPage > 1) {
+                    await loadEntries(currentPage - 1);
+                } else {
+                    await loadEntries(currentPage);
+                }
+            } else {
+                alert('Failed to delete entry');
+            }
+        } catch (error) {
+            console.error('Error deleting entry:', error);
+            alert('Network error');
+        }
+    }
+    
+    // Enable/disable reset button based on checkbox
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkbox = document.getElementById('confirmReset');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        if (checkbox && resetBtn) {
+            checkbox.addEventListener('change', function() {
+                resetBtn.disabled = !this.checked;
+            });
+        }
+        
+        loadEntries(1);
+    });
+    
+    async function resetAllEntries() {
+        const checkbox = document.getElementById('confirmReset');
+        if (!checkbox || !checkbox.checked) {
+            return;
+        }
+        
+        // Double confirmation
+        const confirmed = confirm('Are you absolutely sure you want to delete ALL your pushup entries? This cannot be undone!');
+        if (!confirmed) {
+            return;
+        }
+        
+        const errorDiv = document.getElementById('resetError');
+        const successDiv = document.getElementById('resetSuccess');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        errorDiv.style.display = 'none';
+        successDiv.style.display = 'none';
+        
+        if (resetBtn) {
+            resetBtn.disabled = true;
+            resetBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Deleting...';
+        }
+        
+        try {
+            const response = await fetch('/api/management/entries/all', {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                successDiv.textContent = `Successfully deleted ${data.deleted_count} entries.`;
+                successDiv.style.display = 'block';
+                
+                // Reset checkbox and button
+                checkbox.checked = false;
+                resetBtn.disabled = true;
+                resetBtn.innerHTML = '<i class="fas fa-trash me-2"></i>Reset All Entries';
+                
+                // Reload entries
+                await loadEntries(1);
+                
+                // Redirect to dashboard after a moment
+                setTimeout(() => {
+                    window.location.href = '/dashboard';
+                }, 2000);
+            } else {
+                const error = await response.json();
+                errorDiv.textContent = error.detail || 'Failed to delete entries';
+                errorDiv.style.display = 'block';
+                
+                if (resetBtn) {
+                    resetBtn.disabled = false;
+                    resetBtn.innerHTML = '<i class="fas fa-trash me-2"></i>Reset All Entries';
+                }
+            }
+        } catch (error) {
+            console.error('Error resetting entries:', error);
+            errorDiv.textContent = 'Network error. Please try again.';
+            errorDiv.style.display = 'block';
+            
+            if (resetBtn) {
+                resetBtn.disabled = false;
+                resetBtn.innerHTML = '<i class="fas fa-trash me-2"></i>Reset All Entries';
+            }
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Basic -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="March Pushups Challenge - Track your pushups throughout March">
+    <meta name="author" content="March Pushups">
+    <title>{% block title %}March Pushups Challenge{% endblock %}</title>
+
+    <!-- Web Fonts -->
+    <link id="googleFonts" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700,800%7COpen+Sans:400,700,800&display=swap" rel="stylesheet" type="text/css">
+
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="/static/porto/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/porto/vendor/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="/static/porto/vendor/animate/animate.compat.css">
+    <link rel="stylesheet" href="/static/porto/vendor/simple-line-icons/css/simple-line-icons.min.css">
+    <link rel="stylesheet" href="/static/porto/vendor/owl.carousel/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="/static/porto/vendor/owl.carousel/assets/owl.theme.default.min.css">
+    <link rel="stylesheet" href="/static/porto/vendor/magnific-popup/magnific-popup.min.css">
+
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="/static/porto/css/theme.css">
+    <link rel="stylesheet" href="/static/porto/css/theme-elements.css">
+    <link rel="stylesheet" href="/static/porto/css/theme-blog.css">
+    <link rel="stylesheet" href="/static/porto/css/theme-shop.css">
+
+    <!-- Skin CSS -->
+    <link id="skinCSS" rel="stylesheet" href="/static/porto/css/skins/default.css">
+
+    <!-- Theme Custom CSS -->
+    <link rel="stylesheet" href="/static/porto/css/custom.css">
+
+    <!-- Custom Overrides (our custom styles) -->
+    <link rel="stylesheet" href="/static/style.css">
+    
+    <style>
+    /* Mobile/Tablet menu improvements for better thumb tapping */
+    @media (max-width: 991px) {
+        #header .header-nav-main nav > ul li a {
+            font-size: 16px !important;
+            padding: 14px 16px !important;
+            min-height: 48px !important;
+            line-height: 1.5 !important;
+            margin: 2px 0 !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+        
+        #header .header-nav-main nav > ul li {
+            margin-bottom: 4px !important;
+        }
+        
+        .header-btn-collapse-nav {
+            min-width: 48px !important;
+            min-height: 48px !important;
+            padding: 12px !important;
+            font-size: 1.2rem !important;
+        }
+        
+        #header .header-nav-main nav {
+            padding: 10px 15px !important;
+        }
+        
+        #header .header-nav-main nav > ul {
+            padding-top: 10px !important;
+            padding-bottom: 10px !important;
+        }
+    }
+    
+    @media (min-width: 768px) and (max-width: 991px) {
+        #header .header-nav-main nav > ul li a {
+            font-size: 15px !important;
+            padding: 12px 14px !important;
+        }
+    }
+    </style>
+</head>
+<body data-plugin-page-transition>
+    <div class="body">
+        {% block header %}
+        <header id="header" class="header-effect-shrink" data-plugin-options="{'stickyEnabled': true, 'stickyEffect': 'shrink', 'stickyEnableOnBoxed': true, 'stickyEnableOnMobile': false, 'stickyChangeLogo': true, 'stickyStartAt': 30, 'stickyHeaderContainerHeight': 70}">
+            <div class="header-body">
+                <div class="header-container container">
+                    <div class="header-row">
+                        <div class="header-column">
+                            <div class="header-row">
+                                <div class="header-logo">
+                                    <a href="/dashboard">
+                                        <img alt="March Pushups" width="180" height="86" data-sticky-width="150" data-sticky-height="72" src="/static/porto/img/logo.png">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="header-column justify-content-end">
+                            <div class="header-row">
+                                <div class="header-nav header-nav-line header-nav-top-line header-nav-top-line-with-border order-2 order-lg-1">
+                                    <div class="header-nav-main header-nav-main-square header-nav-main-effect-2 header-nav-main-sub-effect-1">
+                                        <nav class="collapse">
+                                            <ul class="nav nav-pills" id="mainNav">
+                                                <li>
+                                                    <a href="/dashboard">Dashboard</a>
+                                                </li>
+                                                <li>
+                                                    <a href="/management">Management</a>
+                                                </li>
+                                            </ul>
+                                        </nav>
+                                    </div>
+                                    <button class="btn header-btn-collapse-nav" data-bs-toggle="collapse" data-bs-target=".header-nav-main nav" aria-label="Toggle navigation menu">
+                                        <i class="fas fa-bars"></i>
+                                    </button>
+                                </div>
+                                <div class="header-nav-features order-1 order-lg-2 ms-3">
+                                    <!-- Desktop: Show Profile and Logout links -->
+                                    <div class="header-nav-feature d-none d-md-inline-flex align-items-center ms-3">
+                                        <a href="/profile" class="text-decoration-none text-color-dark" title="Profile">
+                                            <i class="icons icon-user text-4 me-1"></i>
+                                            <span class="text-3">Profile</span>
+                                        </a>
+                                    </div>
+                                    <div class="header-nav-feature d-none d-md-inline-flex align-items-center ms-3">
+                                        <a href="#" onclick="logout(); return false;" class="text-decoration-none text-color-dark" title="Logout">
+                                            <i class="icons icon-logout text-4 me-1"></i>
+                                            <span class="text-3">Logout</span>
+                                        </a>
+                                    </div>
+                                    
+                                    <!-- Mobile: Show user dropdown menu -->
+                                    <div class="header-nav-feature d-md-none">
+                                        <div class="dropdown">
+                                            <a href="#" class="text-decoration-none text-color-dark d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false" title="Account Menu">
+                                                <i class="icons icon-user text-4 me-1"></i>
+                                                <span class="text-3 d-none d-sm-inline">Account</span>
+                                                <i class="fas fa-chevron-down ms-1 text-2"></i>
+                                            </a>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <li>
+                                                    <a class="dropdown-item" href="/profile">
+                                                        <i class="icons icon-user me-2"></i> My Profile
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a class="dropdown-item" href="#" onclick="logout(); return false;">
+                                                        <i class="icons icon-logout me-2"></i> Logout
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        {% endblock %}
+
+        <div role="main" class="main">
+            {% block breadcrumbs %}
+            {% endblock %}
+            
+            <div class="container pt-3 pb-2">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+
+        <footer id="footer" class="mt-5" style="background-color: #1e1e1e; color: #999; padding: 60px 0 20px;">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        <p class="mb-0" style="color: #777; font-size: 0.9em;">
+                            &copy; <script>document.write(new Date().getFullYear())</script> March Pushups Challenge. All rights reserved.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Vendor -->
+    <script src="/static/porto/vendor/plugins/js/plugins.min.js"></script>
+
+    <!-- Theme Base, Components and Settings -->
+    <script src="/static/porto/js/theme.js"></script>
+
+    <!-- Theme Custom -->
+    <script src="/static/porto/js/custom.js"></script>
+
+    <!-- Theme Initialization Files -->
+    <script src="/static/porto/js/theme.init.js"></script>
+
+    <!-- Custom App JS -->
+    <script src="/static/app.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

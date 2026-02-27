@@ -1,0 +1,1735 @@
+/* ============================================
+   GRU Platform - Porto HTML5 Template
+   Minimal Custom Overrides Only
+   ============================================ */
+
+/* Porto handles:
+   - Base styles (body, html)
+   - Typography (headings, paragraphs, links)
+   - Buttons (.btn, .btn-primary, .btn-secondary, .btn-lg, .btn-sm)
+   - Forms (.form-group, .form-control)
+   - Tables
+   - Cards/Featured boxes
+   - Navigation
+   - All Porto theme styling
+*/
+
+/* Bootstrap 5 compatibility - form-group support */
+.form-group {
+    margin-bottom: 1rem;
+}
+
+/* Bootstrap 5 compatibility - help-block to form-text mapping */
+.help-block {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+/* ============================================
+   Custom Utility Classes (if needed)
+   ============================================ */
+
+/* Spacing utility classes (Porto compatible) */
+.mt-sm { margin-top: 10px; }
+.mt-md { margin-top: 20px; }
+.mt-lg { margin-top: 30px; }
+.mt-xl { margin-top: 40px; }
+
+.mb-sm { margin-bottom: 10px; }
+.mb-md { margin-bottom: 20px; }
+.mb-lg { margin-bottom: 30px; }
+.mb-xl { margin-bottom: 40px; }
+
+/* Modal for edit forms */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-dialog {
+    max-width: 500px;
+    width: 90%;
+}
+
+.modal-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 4px;
+}
+
+/* Inline forms for compact layouts */
+.inline-form {
+    display: inline-block;
+    margin-right: 0.5rem;
+}
+
+.inline-form input,
+.inline-form select {
+    display: inline-block;
+    width: auto;
+    margin-right: 0.5rem;
+}
+
+/* Quick links spacing */
+.quick-links .btn {
+    margin: 0 5px 5px 0;
+}
+
+/* Sortable table headers */
+.table thead th a {
+    color: inherit;
+    text-decoration: none;
+    display: inline-block;
+    width: 100%;
+}
+
+.table thead th a:hover {
+    color: #0088cc;
+}
+
+/* ============================================
+   Table Action Buttons - Standard Pattern
+   ============================================ */
+/* All action buttons in tables should have consistent sizing */
+table tbody td .action-btn,
+table tbody td .btn-sm[title="Edit"],
+table tbody td .btn-sm[title="Update"],
+table tbody td .btn-sm[title="Delete"],
+table tbody td .btn-sm[title="Activate"],
+table tbody td .btn-sm[title="Deactivate"] {
+    min-width: 110px !important;
+    width: 110px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    margin: 0 2px !important;
+    display: inline-block !important;
+    box-sizing: border-box !important;
+}
+
+/* Ensure delete buttons use correct icon class */
+table tbody td .btn-sm[title="Delete"] i.fa-trash-o {
+    /* Fallback for old icon class */
+}
+
+table tbody td .btn-sm[title="Delete"] i.fa-trash {
+    /* Standard delete icon */
+}
+
+.table thead th a i {
+    margin-left: 5px;
+    font-size: 0.9em;
+}
+
+/* Status badges (using Porto's label classes would be better, but keeping for compatibility) */
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-pending {
+    background-color: #fcf8e3;
+    color: #8a6d3b;
+}
+
+.status-processing {
+    background-color: #d9edf7;
+    color: #31708f;
+}
+
+.status-completed {
+    background-color: #dff0d8;
+    color: #3c763d;
+}
+
+.status-failed {
+    background-color: #f2dede;
+    color: #a94442;
+}
+
+.status-badge-admin {
+    background-color: #d9edf7;
+    color: #31708f;
+}
+
+.status-badge-r1, .status-badge-r2, .status-badge-r3 {
+    background-color: #f5f5f5;
+    color: #777777;
+}
+
+.status-badge-r4, .status-badge-r5 {
+    background-color: #d9edf7;
+    color: #31708f;
+}
+
+/* Dashboard specific */
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+@media (min-width: 768px) {
+    .dashboard-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Mobile responsiveness for counter cards */
+@media (max-width: 767px) {
+    .counters .counter {
+        margin-bottom: 20px;
+    }
+    
+    .counters .row > [class*="col-"] {
+        margin-bottom: 15px;
+    }
+    
+    /* Ensure counter cards stack properly on mobile */
+    .counters.counters-sm .counter {
+        padding: 15px;
+        background: #fff;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+}
+
+.summary-card {
+    text-align: center;
+}
+
+.summary-value {
+    font-size: 2.5em;
+    font-weight: 300;
+    line-height: 1;
+}
+
+@media (max-width: 767px) {
+    .summary-value {
+        font-size: 1.5em;
+    }
+}
+
+/* Filters section */
+.filters {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #FFF;
+    border-radius: 4px;
+    border: 1px solid #E5E7E9;
+}
+
+.filters label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+@media (min-width: 768px) {
+    .filters label {
+        display: inline-block;
+        margin-right: 15px;
+        margin-bottom: 0;
+    }
+    
+    .filters input,
+    .filters select {
+        width: auto;
+        min-width: 200px;
+    }
+}
+
+/* Search section */
+.search-section {
+    margin-bottom: 20px;
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 200px;
+}
+
+/* Section headers */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.section-header h2 {
+    margin-bottom: 0;
+}
+
+/* Users section */
+.users-section {
+    margin-top: 20px;
+}
+
+/* Conductor specific */
+.pick-section {
+    text-align: center;
+}
+
+.mode-info {
+    margin-bottom: 1.5rem;
+}
+
+.pick-form {
+    margin-top: 1.5rem;
+}
+
+.last-pick-section {
+    text-align: center;
+}
+
+.pick-result {
+    text-align: center;
+}
+
+.pick-name {
+    font-size: 2.5em;
+    font-weight: 300;
+    margin-bottom: 1rem;
+}
+
+.pick-details {
+    color: #777;
+}
+
+.no-picks {
+    text-align: center;
+    padding: 2rem;
+    color: #777;
+}
+
+.settings-section {
+    margin-bottom: 30px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #E5E7E9;
+}
+
+.settings-section:last-child {
+    border-bottom: none;
+}
+
+.setting-description {
+    color: #777;
+    margin-bottom: 15px;
+}
+
+/* Help section */
+.help-section {
+    margin-bottom: 30px;
+    padding: 30px;
+    background: #FFF;
+    border-radius: 4px;
+    border: 1px solid #E5E7E9;
+}
+
+.mode-explanation {
+    background-color: #f8fafc;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+    border-left: 4px solid #0088cc;
+}
+
+/* Game help gallery */
+.help-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.help-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+@media (max-width: 768px) {
+    .gallery {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+}
+
+.gallery-item {
+    background: #fff;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+
+.gallery-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .gallery-item img {
+        height: 150px;
+    }
+}
+
+.gallery-item-info {
+    padding: 1rem;
+}
+
+.gallery-item-info h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #777;
+}
+
+.empty-state h2 {
+    color: #0e0e0e;
+    margin-bottom: 1rem;
+}
+
+/* Modal for images */
+.modal-image {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.9);
+}
+
+.modal-image-content {
+    margin: auto;
+    display: block;
+    width: 90%;
+    max-width: 1200px;
+    margin-top: 50px;
+}
+
+.modal-close {
+    position: absolute;
+    top: 15px;
+    right: 35px;
+    color: #f1f1f1;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    color: #bbb;
+}
+
+/* Table sorting */
+.data-table th {
+    cursor: pointer;
+    user-select: none;
+}
+
+.data-table th:hover {
+    background-color: rgba(0, 136, 204, 0.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 767px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .row {
+        margin-left: -10px;
+        margin-right: -10px;
+    }
+    
+    .row > [class*="col-"] {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    
+    /* Force all col-md-* to full width on mobile */
+    [class*="col-md-"] {
+        width: 100% !important;
+        margin-bottom: 10px;
+    }
+    
+    /* Remove borders on mobile for side-by-side layouts */
+    [class*="col-md-"]:not(:last-child) {
+        border-right: none !important;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
+    
+    [class*="col-md-"]:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+    }
+    
+    .page-header {
+        padding: 10px 0;
+        margin-bottom: 10px;
+    }
+    
+    /* Reduce header spacing on mobile */
+    .page-header-modern {
+        padding: 15px 0 !important;
+    }
+    
+    /* Reduce section spacing */
+    .section {
+        padding: 20px 0 !important;
+    }
+    
+    /* Compact top action buttons */
+    .row .col-md-12.mb-sm {
+        margin-bottom: 10px !important;
+    }
+    
+    .row .col-md-12.mb-sm .btn {
+        padding: 6px 12px;
+        font-size: 0.9em;
+    }
+    
+    .card {
+        padding: 12px;
+        margin-bottom: 10px;
+    }
+    
+    .featured-box {
+        margin-bottom: 10px;
+    }
+    
+    /* Reduce spacing between dashboard sections on mobile */
+    @media (max-width: 767px) {
+        .dashboard-containers-row {
+            margin-bottom: 1rem !important;
+        }
+        
+        .dashboard-containers-row .col-12 {
+            margin-bottom: 1rem !important;
+        }
+        
+        hr.solid {
+            margin-top: 1rem !important;
+            margin-bottom: 1rem !important;
+        }
+        
+        /* Reduce spacing between counter tiles */
+        .counters .col-sm-6 {
+            margin-bottom: 1rem !important;
+        }
+        
+        .counters {
+            padding-top: 1rem !important;
+            padding-bottom: 0.5rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        /* Remove HR spacing on mobile, reduce margin after counters */
+        .counters + hr {
+            display: none !important;
+        }
+        
+        .dashboard-containers-row {
+            margin-top: 0.5rem !important;
+        }
+    }
+    
+    /* Reduce featured-box padding on mobile for compact layout */
+    .featured-box-secundary .box-content {
+        padding: 15px 10px !important;
+    }
+    
+    /* Compact form sections on mobile */
+    .featured-box-secundary .box-content .row {
+        margin-bottom: 10px !important;
+    }
+    
+    .featured-box-secundary .box-content .row[style*="margin-bottom"] {
+        margin-bottom: 10px !important;
+        padding-bottom: 10px !important;
+    }
+    
+    .featured-box-secundary .box-content .form-group {
+        margin-bottom: 10px !important;
+    }
+    
+    .featured-box-secundary .box-content label {
+        font-size: 0.9em;
+        margin-bottom: 5px !important;
+    }
+    
+    /* Fix input-group on mobile - stack button below input */
+    .featured-box-secundary .input-group {
+        flex-direction: column;
+    }
+    
+    .featured-box-secundary .input-group .form-control {
+        width: 100% !important;
+        margin-bottom: 5px;
+        border-radius: 4px !important;
+    }
+    
+    .featured-box-secundary .input-group-btn,
+    .featured-box-secundary .input-group .btn {
+        width: 100% !important;
+        border-radius: 4px !important;
+    }
+    
+    /* Reduce spacing between form sections */
+    .featured-box-secundary .col-12.col-md-4 {
+        margin-bottom: 10px !important;
+        padding-bottom: 10px !important;
+    }
+    
+    .featured-box-secundary .col-12.col-md-4:not(:last-child) {
+        border-bottom: 1px solid #eee;
+    }
+    
+    /* Let Porto 13.0 handle featured-box padding - only reduce on very small screens */
+    @media (max-width: 480px) {
+        .featured-box .box-content {
+            padding: 12px 8px !important;
+        }
+    }
+    
+    .filters {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .filters label {
+        display: block;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .filters input,
+    .filters select,
+    .form-select {
+        width: 100%;
+        display: block;
+    }
+    
+    /* Fix select dropdown styling on mobile */
+    select.form-control,
+    select.form-select {
+        background-color: #fff !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 0.75rem center !important;
+        background-size: 16px 12px !important;
+        border: 1px solid #ced4da !important;
+        border-radius: 4px !important;
+        padding: 0.375rem 2.25rem 0.375rem 0.75rem !important;
+        color: #212529 !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+        font-size: 1rem !important;
+        line-height: 1.5 !important;
+    }
+    
+    /* Note: Native select dropdowns on mobile browsers cannot be fully styled */
+    /* The browser's native UI will override option styling */
+    /* This is a limitation of mobile browsers for accessibility */
+    
+    select.form-control:focus,
+    select.form-select:focus {
+        border-color: #86b7fe !important;
+        outline: 0 !important;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
+        background-color: #fff !important;
+    }
+    
+    /* Override any Porto/Bootstrap dropdown menu styles that might affect native selects */
+    select.form-control,
+    select.form-select {
+        -webkit-tap-highlight-color: transparent !important;
+    }
+    
+    /* Try to minimize visual issues on mobile by ensuring consistent base styling */
+    @supports (-webkit-appearance: none) {
+        select.form-control,
+        select.form-select {
+            -webkit-appearance: none !important;
+        }
+    }
+    
+    /* Form groups stack on mobile - compact spacing */
+    .form-group {
+        margin-bottom: 10px;
+    }
+    
+    /* Input groups stack vertically on mobile for better UX */
+    .input-group {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+    }
+    
+    .input-group .form-control {
+        width: 100% !important;
+        margin-bottom: 5px;
+        border-radius: 4px !important;
+    }
+    
+    .input-group-btn,
+    .input-group .btn {
+        width: 100% !important;
+        border-radius: 4px !important;
+        flex-shrink: 0;
+    }
+    
+    /* Date inputs */
+    input[type="date"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        display: block !important;
+    }
+    
+    /* Text alignment */
+    .text-right,
+    .text-center {
+        text-align: center !important;
+    }
+    
+    /* Remove float on mobile */
+    [style*="float: right"],
+    [style*="float:left"] {
+        float: none !important;
+        display: block;
+        text-align: center;
+        margin: 5px 0;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .section-header h2 {
+        margin-bottom: 10px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .form-actions .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .btn {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+    
+    .btn + .btn {
+        margin-left: 0;
+    }
+    
+    .btn-sm {
+        width: auto;
+        min-width: 80px;
+    }
+    
+    /* Tables - Mobile responsive - keep as table but allow horizontal scroll */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Prevent horizontal scroll on management table */
+    #entriesTableContent .table-responsive {
+        overflow-x: visible;
+    }
+    
+    #entriesTable {
+        table-layout: auto;
+        width: 100%;
+    }
+    
+    /* FORCE table structure - override any card conversions for management page and leaderboard */
+    #entriesTable,
+    #entriesTableContent #entriesTable,
+    #entriesTableContent .table-responsive #entriesTable,
+    #leaderboardTable,
+    .table-responsive #leaderboardTable {
+        display: table !important;
+        width: 100% !important;
+        margin-bottom: 0 !important;
+    }
+    
+    #entriesTable thead,
+    #entriesTableContent #entriesTable thead,
+    #entriesTableContent .table-responsive #entriesTable thead,
+    #leaderboardTable thead,
+    .table-responsive #leaderboardTable thead {
+        display: table-header-group !important;
+    }
+    
+    #entriesTable tbody,
+    #entriesTableContent #entriesTable tbody,
+    #entriesTableContent .table-responsive #entriesTable tbody,
+    #leaderboardTable tbody,
+    .table-responsive #leaderboardTable tbody {
+        display: table-row-group !important;
+    }
+    
+    #entriesTable tr,
+    #entriesTableContent #entriesTable tr,
+    #entriesTableContent .table-responsive #entriesTable tr,
+    #leaderboardTable tr,
+    .table-responsive #leaderboardTable tr {
+        display: table-row !important;
+    }
+    
+    #entriesTable td,
+    #entriesTable th,
+    #entriesTableContent #entriesTable td,
+    #entriesTableContent #entriesTable th,
+    #entriesTableContent .table-responsive #entriesTable td,
+    #entriesTableContent .table-responsive #entriesTable th,
+    #leaderboardTable td,
+    #leaderboardTable th,
+    .table-responsive #leaderboardTable td,
+    .table-responsive #leaderboardTable th {
+        display: table-cell !important;
+    }
+    
+    /* Remove any card-like styling */
+    #entriesTable tbody tr,
+    #entriesTableContent #entriesTable tbody tr,
+    #entriesTableContent .table-responsive #entriesTable tbody tr,
+    #leaderboardTable tbody tr,
+    .table-responsive #leaderboardTable tbody tr {
+        display: table-row !important;
+        margin-bottom: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        width: auto !important;
+    }
+    
+    #entriesTable tbody td,
+    #entriesTableContent #entriesTable tbody td,
+    #entriesTableContent .table-responsive #entriesTable tbody td,
+    #leaderboardTable tbody td,
+    .table-responsive #leaderboardTable tbody td {
+        display: table-cell !important;
+        padding: 0.5rem 0.5rem !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+        border: none !important;
+        text-align: left !important;
+        width: auto !important;
+        flex: none !important;
+    }
+    
+    #entriesTable tbody td:before,
+    #entriesTableContent #entriesTable tbody td:before,
+    #entriesTableContent .table-responsive #entriesTable tbody td:before,
+    #leaderboardTable tbody td:before,
+    .table-responsive #leaderboardTable tbody td:before {
+        display: none !important;
+        content: none !important;
+    }
+    
+    #entriesTable tbody td > *,
+    #leaderboardTable tbody td > * {
+        margin-left: 0 !important;
+        text-align: left !important;
+    }
+    
+    /* Management page table - compact table style */
+    .table.table-striped tbody tr {
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .table.table-striped tbody tr:last-child {
+        border-bottom: none;
+    }
+    
+    .table thead th {
+        padding: 0.5rem 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    .table tbody td .btn {
+        padding: 0.2rem 0.35rem;
+        font-size: 0.75rem;
+        margin-left: 0.15rem;
+        min-width: 28px;
+        line-height: 1.2;
+    }
+    
+    .table tbody td .btn:first-child {
+        margin-left: 0;
+    }
+    
+    .table tbody td .btn i {
+        font-size: 0.75rem;
+    }
+    
+    /* Compact table on mobile */
+    @media (max-width: 767px) {
+        .table tbody td {
+            padding: 0.4rem 0.25rem !important;
+            font-size: 0.875rem;
+        }
+        
+        .table thead th {
+            padding: 0.4rem 0.25rem;
+            font-size: 0.85rem;
+        }
+        
+        .table tbody td .btn {
+            padding: 0.1rem 0.2rem;
+            font-size: 0.7rem;
+            margin-left: 0.08rem;
+            min-width: 24px;
+        }
+        
+        .table tbody td .btn:first-child {
+            margin-left: 0;
+        }
+        
+        .table tbody td .btn i {
+            font-size: 0.7rem;
+        }
+    }
+    
+    /* Touch-friendly buttons in Actions column */
+    #entriesTable tbody td:last-child {
+        padding: 0.5rem 0.4rem !important;
+        white-space: nowrap;
+        width: auto;
+    }
+    
+    #entriesTable tbody td:last-child .btn {
+        margin-left: 0.25rem;
+        padding: 0.4rem 0.5rem !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        font-size: 0.85rem !important;
+        line-height: 1;
+        text-align: center !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    #entriesTable tbody td:last-child .btn:first-child {
+        margin-left: 0;
+    }
+    
+    #entriesTable tbody td:last-child .btn i {
+        font-size: 0.9rem !important;
+        margin: 0;
+        padding: 0;
+    }
+    
+    @media (max-width: 767px) {
+        #entriesTable tbody td:last-child {
+            padding: 0.4rem 0.3rem !important;
+        }
+        
+        #entriesTable tbody td:last-child .btn {
+            margin-left: 0.2rem;
+            padding: 0.35rem 0.4rem !important;
+            min-width: 44px !important;
+            min-height: 44px !important;
+            font-size: 0.8rem !important;
+        }
+        
+        #entriesTable tbody td:last-child .btn:first-child {
+            margin-left: 0;
+        }
+        
+        #entriesTable tbody td:last-child .btn i {
+            font-size: 0.85rem !important;
+        }
+    }
+    
+    /* Ensure Actions column fits but allows touch targets */
+    #entriesTable thead th:last-child {
+        width: auto;
+        min-width: 100px;
+    }
+    
+    @media (max-width: 767px) {
+        #entriesTable thead th:last-child {
+            min-width: 95px;
+        }
+    }
+    
+    /* Pagination mobile */
+    .pagination {
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+    }
+    
+    .pagination .page-link {
+        padding: 6px 10px;
+        font-size: 0.85em;
+    }
+    
+    /* Reduce table spacing on mobile */
+    .table-responsive {
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Compact entry cards - reduce vertical spacing */
+    .table tbody tr:not(:last-child) {
+        margin-bottom: 8px;
+    }
+    
+    /* Chart full width */
+    #progressChart {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    
+    /* Modal z-index fix - must be higher than Porto theme modals (1100) and sidebar (1010) */
+    #editEntryModal.modal {
+        z-index: 10000 !important;
+    }
+    
+    #editEntryModal.modal.show {
+        z-index: 10000 !important;
+    }
+    
+    #editEntryModal .modal-dialog {
+        z-index: 10001 !important;
+        position: relative;
+        pointer-events: auto !important;
+    }
+    
+    #editEntryModal .modal-content {
+        z-index: 10001 !important;
+        pointer-events: auto !important;
+        touch-action: manipulation;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    #editEntryModal .modal-body,
+    #editEntryModal .modal-header,
+    #editEntryModal .modal-footer {
+        pointer-events: auto !important;
+        touch-action: manipulation;
+    }
+    
+    /* Modal header styling */
+    #editEntryModal .modal-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    #editEntryModal .modal-title {
+        font-weight: 600;
+        color: #495057;
+        margin: 0;
+        font-size: 1.25rem;
+    }
+    
+    #editEntryModal .close {
+        background: transparent;
+        border: none;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1;
+        color: #000;
+        text-shadow: 0 1px 0 #fff;
+        opacity: 0.5;
+        padding: 0.5rem;
+        margin: -0.5rem -0.5rem -0.5rem auto;
+        cursor: pointer;
+        transition: opacity 0.15s ease;
+        float: none;
+    }
+    
+    #editEntryModal .close:hover,
+    #editEntryModal .close:focus {
+        opacity: 0.75;
+        outline: none;
+    }
+    
+    /* Modal content styling */
+    #editEntryModal .modal-content {
+        border: none;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        border-radius: 4px;
+    }
+    
+    .modal-backdrop {
+        z-index: 9999 !important;
+    }
+    
+    #modalBackdrop {
+        z-index: 9999 !important;
+    }
+    
+    .box-content > div[style*="position: relative"] {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    
+    /* Dashboard containers - make them equal height */
+    .dashboard-containers-row {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    
+    .dashboard-containers-row .dashboard-container {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    
+    .dashboard-containers-row .dashboard-container .box-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+    
+    .dashboard-containers-row .dashboard-container .box-content #userEntriesList {
+        flex: 1;
+        min-height: 0;
+    }
+    
+    /* Reduce spacing in entries section */
+    #userEntriesList {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+    
+    /* Remove max-height and scroll on mobile */
+    @media (max-width: 767px) {
+        #userEntriesList {
+            max-height: none !important;
+            overflow-y: visible !important;
+            overflow-x: visible !important;
+        }
+    }
+    
+    #userEntriesList .d-flex {
+        margin-bottom: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+    
+    #userEntriesList .d-flex:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    
+    /* Remove extra spacing from summary section */
+    #userEntriesList .text-center {
+        margin-top: 0.75rem !important;
+        padding-top: 0.75rem !important;
+    }
+    
+    /* Ultra-specific selector to override everything - match exact DevTools selector */
+    /* EXCLUDE management page table from card conversion */
+    table#membersTable.table.table-striped.table-hover.table-bordered tbody tr,
+    .table-responsive table#membersTable.table.table-striped.table-hover.table-bordered tbody tr,
+    .featured-box-secundary .box-content table#membersTable.table.table-striped.table-hover.table-bordered tbody tr,
+    .featured-box-secundary table#membersTable.table.table-striped.table-hover.table-bordered tbody tr,
+    .table-responsive .table:not(#entriesTable):not(#leaderboardTable) tbody tr,
+    .featured-box-secundary .box-content .table:not(#entriesTable):not(#leaderboardTable) tbody tr,
+    .featured-box-secundary .table:not(#entriesTable):not(#leaderboardTable) tbody tr,
+    table.table:not(#entriesTable):not(#leaderboardTable) tbody tr,
+    .table:not(#entriesTable):not(#leaderboardTable) tbody tr {
+        display: block !important;
+        width: 100% !important;
+        margin-bottom: 8px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        margin-top: 0 !important;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 4px !important;
+        padding: 12px 14px !important;
+        background: #fff !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.08) !important;
+        box-sizing: border-box !important;
+    }
+    
+    /* Target member mobile rows with new class for guaranteed specificity - use individual properties */
+    #membersTable tbody tr.member-mobile-row {
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+    }
+    
+    .table tbody tr.member-mobile-row {
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+    }
+    
+    .table tbody tr {
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+    }
+    
+    .table tbody td.member-mobile-cell,
+    .table:not(#entriesTable):not(#leaderboardTable) tbody td {
+        display: flex !important;
+        width: 100% !important;
+        padding: 5px 0 !important;
+        border: none !important;
+        text-align: left !important;
+        white-space: normal !important;
+        min-width: 0 !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        font-size: 0.95em;
+        flex-wrap: nowrap !important;
+    }
+    
+    .table:not(#entriesTable):not(#leaderboardTable) tbody td:before {
+        content: attr(data-label);
+        font-weight: 600;
+        display: inline-block !important;
+        margin-right: 10px;
+        color: #666;
+        font-size: 0.9em;
+        flex-shrink: 0 !important;
+        min-width: 95px;
+        white-space: nowrap;
+    }
+    
+    .table tbody td > *:not(:before) {
+        flex: 0 1 auto;
+        text-align: right !important;
+        margin-left: auto;
+        white-space: nowrap;
+    }
+    
+    .table tbody td > strong {
+        text-align: right !important;
+        font-size: 1em;
+        margin-left: auto;
+        white-space: nowrap;
+    }
+    
+    /* Compact badges */
+    .table tbody td .badge {
+        font-size: 0.8em;
+        padding: 0.3em 0.7em;
+        margin-left: auto;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+    
+    /* Actions column should stack buttons, not inline */
+    .table tbody td:last-child {
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 10px !important;
+        border-top: 1px solid #eee;
+        margin-top: 8px;
+    }
+    
+    .table tbody td:last-child:before {
+        margin-bottom: 8px;
+        margin-right: 0;
+        min-width: auto;
+        font-size: 0.95em;
+    }
+    
+    .table tbody td:last-child > *:not(:before) {
+        text-align: left;
+    }
+    
+    /* Action buttons: 2 on first line, 1 on second line */
+    .table tbody td:last-child .action-btn-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        width: 100%;
+    }
+    
+    .table tbody td:last-child .action-btn,
+    .table tbody td:last-child .btn-sm {
+        flex: 1 1 calc(50% - 3px);
+        min-width: calc(50% - 3px);
+        max-width: calc(50% - 3px);
+        display: inline-block !important;
+        margin: 0 !important;
+        padding: 8px 12px !important;
+        font-size: 0.9em !important;
+        text-align: center;
+    }
+    
+    /* Third button (Delete) takes full width on second line */
+    .table tbody td:last-child .action-btn:nth-child(3),
+    .table tbody td:last-child .btn-sm:nth-child(3) {
+        flex: 1 1 100%;
+        min-width: 100%;
+        max-width: 100%;
+    }
+    
+    /* Stack action buttons vertically on mobile - more compact */
+    .table tbody td .action-btn,
+    .table tbody td .btn-sm {
+        width: 100% !important;
+        min-width: 100% !important;
+        display: block !important;
+        margin: 3px 0 !important;
+        padding: 6px 12px !important;
+        font-size: 0.85em !important;
+    }
+    
+    /* Legacy data-table support (for backwards compatibility) */
+    .data-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        font-size: 12px;
+        width: 100%;
+    }
+    
+    .data-table th,
+    .data-table td {
+        padding: 8px 6px;
+        white-space: nowrap;
+        min-width: 80px;
+    }
+    
+    /* Dashboard specific */
+    .dashboard-summary {
+        grid-template-columns: 1fr !important;
+    }
+    
+    /* Quick links buttons */
+    .quick-links .btn {
+        width: 100%;
+        margin: 5px 0;
+    }
+    
+    /* Activity feed */
+    .list-icons li {
+        padding: 10px 0 !important;
+    }
+    
+    .list-icons li span[style*="float: right"] {
+        float: none !important;
+        display: block;
+        margin-top: 5px;
+        text-align: left;
+    }
+    
+    /* Profile page side-by-side cards */
+    .profile-card {
+        margin-bottom: 20px;
+    }
+    
+    /* Modal adjustments */
+    .modal-dialog {
+        width: 95% !important;
+        max-width: 95% !important;
+        margin: 10px auto;
+    }
+    
+    .modal-content {
+        padding: 15px;
+    }
+    
+    /* Let Porto 13.0 handle featured-box-secundary padding - only reduce on very small screens */
+    @media (max-width: 480px) {
+        .featured-box-secundary .box-content {
+            padding: 15px !important;
+        }
+    }
+
+    /* Ensure appear-animation elements are visible - Porto will handle animation */
+    /* This prevents elements from being hidden if Intersection Observer hasn't initialized yet */
+    #dashboardContent [data-appear-animation] {
+        visibility: visible;
+    }
+    
+    /* After animation initializes, Porto will add classes - but ensure visibility */
+    #dashboardContent [data-appear-animation].appear-animation {
+        visibility: visible;
+    }
+    
+    /* Headings */
+    h1 {
+        font-size: 1.8em;
+    }
+    
+    h2 {
+        font-size: 1.5em;
+    }
+    
+    h3 {
+        font-size: 1.3em;
+    }
+    
+    /* Summary card metrics */
+    .summary-value {
+        font-size: 1.8em !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 5px;
+    }
+    
+    .card {
+        padding: 10px;
+    }
+    
+    .filters {
+        padding: 10px;
+    }
+    
+    /* Reduced padding only for very small screens */
+    .featured-box .box-content {
+        padding: 12px !important;
+    }
+    
+    h1 {
+        font-size: 1.5em;
+    }
+    
+    h2 {
+        font-size: 1.3em;
+    }
+    
+    h3 {
+        font-size: 1.1em;
+    }
+    
+    .summary-value {
+        font-size: 1.5em !important;
+    }
+    
+    .btn-sm {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+}
+
+/* Porto 13.0 Header Fix - Hide Hamburger on Desktop */
+@media (min-width: 992px) {
+    .header-btn-collapse-nav {
+        display: none !important;
+    }
+    
+    /* Ensure main nav is always visible on desktop */
+    .header-nav-main nav.collapse {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+}
+
+/* Mobile Navigation - Porto 13.0 Layout */
+@media (max-width: 991px) {
+    /* Ensure Porto 13.0's header layout works */
+    #header .header-container {
+        position: relative;
+    }
+    
+    /* Hamburger button - Porto 13.0 positioning */
+    .header-btn-collapse-nav {
+        display: block !important;
+        z-index: 1001;
+    }
+    
+    /* Ensure nav menu is hidden by default on mobile */
+    .header-nav-main nav.collapse {
+        display: none !important;
+    }
+    
+    /* Show menu when toggled (Bootstrap 5 uses .show class) */
+    .header-nav-main nav.collapse.show {
+        display: block !important;
+    }
+    
+    /* Dark overlay backdrop when menu is open */
+    html.mobile-menu-opened::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        pointer-events: auto;
+        cursor: pointer;
+        transition: opacity 0.3s ease;
+    }
+    
+    /* Make sure menu is above overlay */
+    .header-nav-main nav.collapse.show {
+        position: relative;
+        z-index: 1000;
+    }
+}
+
+/* Desktop - Dark overlay for dropdown menus */
+@media (min-width: 992px) {
+    /* Add overlay when any dropdown is open */
+    html:has(.dropdown-menu.show)::before,
+    html:has(.dropdown.show)::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: 998;
+        pointer-events: auto;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    html:has(.dropdown-menu.show)::before,
+    html:has(.dropdown.show)::before {
+        opacity: 1;
+    }
+    
+    /* Ensure dropdowns are above overlay */
+    .dropdown-menu {
+        position: relative;
+        z-index: 999;
+    }
+}
+
+/* Header fixes for Porto 13.0 */
+#header .header-column.justify-content-end {
+    align-items: flex-end;
+}
+
+#header .header-column.justify-content-end .header-row {
+    justify-content: flex-end;
+    width: 100%;
+}
+
+#header .header-nav-features {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+/* GTranslate Widget - Override footer styles */
+/* Override footer's white text color for GTranslate widget */
+#footer .gtranslate_wrapper,
+#footer .gtranslate_wrapper *,
+#footer .gt_float_sw,
+#footer .gt_float_sw *,
+#footer .gt_float_switcher,
+#footer .gt_float_switcher *,
+#footer .gt_options,
+#footer .gt_options *,
+#footer .gt_options a,
+#footer .gt_options a.nturl,
+#footer .gt_options a.nturl span {
+    color: #333 !important;
+}
+
+/* GTranslate Float Widget - Make text always visible */
+.gt_float_sw,
+.gt_float_sw *,
+.gt_float_switcher,
+.gt_float_switcher *,
+.gt_options,
+.gt_options *,
+.gt_options a,
+.gt_options a.nturl {
+    color: #333 !important;
+    background-color: #fff !important;
+}
+
+.gt_float_sw,
+.gt_float_switcher {
+    border: 1px solid #ddd !important;
+}
+
+/* Login Page - Dark backdrop for desktop */
+@media (min-width: 992px) {
+    .login-page-backdrop {
+        background: linear-gradient(135deg, #1a1f2e 0%, #2d3748 50%, #1a1f2e 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Subtle pattern overlay */
+    .login-page-backdrop::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at 20% 50%, rgba(0, 136, 204, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(227, 97, 89, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 40% 20%, rgba(43, 170, 177, 0.05) 0%, transparent 50%);
+        z-index: 0;
+        opacity: 0.6;
+    }
+    
+    /* Dark overlay for depth */
+    .login-page-backdrop::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: 0;
+    }
+    
+    .login-page-backdrop .container {
+        position: relative;
+        z-index: 1;
+    }
+}
+
+/* Mobile - keep light background */
+@media (max-width: 991px) {
+    .login-page-backdrop {
+        background-color: #f4f4f4;
+    }
+}
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+    background-color: #fff !important;
+}
+
+/* Ensure all text elements are visible */
+.gt_float_sw a,
+.gt_float_sw span,
+.gt_float_sw div,
+.gt_float_sw li,
+.gt_float_sw ul,
+.gt_options a,
+.gt_options a.nturl,
+.gt_options a.nturl span {
+    color: #333 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Language option text */
+.gt_float_sw .gt_float_sw_link,
+.gt_float_sw .gt_float_sw_text,
+.gt_float_sw a span,
+.gt_float_sw li a,
+.gt_float_sw li span,
+.gt_options a.nturl span {
+    color: #333 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: inline-block !important;
+}
+
+/* Selected language */
+.gt_float_sw .gt_float_sw_selected,
+.gt_float_sw .gt_float_sw_selected *,
+.gt_options a.gt-current,
+.gt_options a.gt-current * {
+    color: #fff !important;
+}
+
+/* Hover state - Override footer styles */
+#footer .gt_options a:hover,
+#footer .gt_options a.nturl:hover,
+#footer .gt_options a.nturl:hover span,
+.gt_float_sw a:hover,
+.gt_float_sw li:hover,
+.gt_float_sw li:hover *,
+.gt_options a:hover,
+.gt_options a.nturl:hover,
+.gt_options a.nturl:hover span {
+    color: #0088cc !important;
+    background-color: #f5f5f5 !important;
+}
+
+/* Hover effect for language options */
+.gt_options a.nturl:hover {
+    background-color: #f0f8ff !important;
+    color: #0088cc !important;
+}
+
+.gt_options a.nturl:hover span {
+    color: #0088cc !important;
+}
+
+/* Make sure the widget container itself is visible */
+.gtranslate_wrapper {
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 9999 !important;
+}

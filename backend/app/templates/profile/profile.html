@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - March Pushups{% endblock %}
+{% block page_title %}Profile{% endblock %}
+
+{% block content %}
+<!-- Profile Sections - Side by Side -->
+<div class="row">
+    <!-- Account Information Section -->
+    <div class="col-12 col-sm-12 col-md-6 mb-sm">
+        <div class="featured-box featured-box-secundary default">
+            <div class="box-content">
+                <h3 style="margin-top: 0; text-align: center;">Account Information</h3>
+                <form id="profileForm" onsubmit="handleUpdateProfile(event)" style="max-width: 400px; margin: 0 auto;">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="created_at">Account Created</label>
+                        <input type="text" id="created_at" disabled class="form-control" style="background-color: #f5f5f5; cursor: not-allowed;">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Update Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Change Password Section -->
+    <div class="col-12 col-sm-12 col-md-6 mb-sm">
+        <div class="featured-box featured-box-secundary default">
+            <div class="box-content">
+                <h3 style="margin-top: 0; text-align: center;">Change Password</h3>
+                <form id="passwordForm" onsubmit="handleChangePassword(event)" style="max-width: 400px; margin: 0 auto;">
+                    <div class="form-group">
+                        <label for="current_password">Current Password</label>
+                        <input type="password" id="current_password" name="current_password" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="new_password">New Password</label>
+                        <input type="password" id="new_password" name="new_password" class="form-control" required minlength="6">
+                        <small class="form-text text-muted">Password must be at least 6 characters long.</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm New Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="form-control" required minlength="6">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-lock"></i> Change Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load user data on page load
+    async function loadUserData() {
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            window.location.href = '/login';
+            return;
+        }
+        
+        try {
+            const headers = getAuthHeaders();
+            const response = await fetch('/api/auth/me', { headers });
+            if (!response.ok) {
+                window.location.href = '/login';
+                return;
+            }
+            
+            const user = await response.json();
+            
+            // Populate form fields
+            document.getElementById('username').value = user.username;
+            
+            // Format created_at date
+            if (user.created_at) {
+                const date = new Date(user.created_at);
+                document.getElementById('created_at').value = date.toLocaleString();
+            } else {
+                document.getElementById('created_at').value = 'N/A';
+            }
+        } catch (error) {
+            console.error('Error loading user data:', error);
+            window.location.href = '/login';
+        }
+    }
+    
+    loadUserData();
+    
+    async function handleUpdateProfile(event) {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const headers = getAuthHeaders();
+        
+        try {
+            const response = await fetch('/profile/update', {
+                method: 'POST',
+                headers: {
+                    'Authorization': headers['Authorization']
+                },
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                alert(data.message || 'Profile updated successfully');
+                // Update displayed username
+                document.getElementById('username').value = formData.get('username');
+            } else {
+                alert(data.error || 'Failed to update profile');
+            }
+        } catch (error) {
+            alert('Network error. Please try again.');
+        }
+    }
+    
+    async function handleChangePassword(event) {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const newPassword = formData.get('new_password');
+        const confirmPassword = formData.get('confirm_password');
+        
+        // Check if passwords match
+        if (newPassword !== confirmPassword) {
+            alert('New passwords do not match');
+            return;
+        }
+        
+        const headers = getAuthHeaders();
+        
+        try {
+            const response = await fetch('/profile/update', {
+                method: 'POST',
+                headers: {
+                    'Authorization': headers['Authorization']
+                },
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                alert(data.message || 'Password changed successfully');
+                document.getElementById('passwordForm').reset();
+            } else {
+                alert(data.error || 'Failed to change password');
+            }
+        } catch (error) {
+            alert('Network error. Please try again.');
+        }
+    }
+</script>
+{% endblock %}
